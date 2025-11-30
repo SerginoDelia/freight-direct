@@ -1,0 +1,402 @@
+🚀 Building Freight Direct Microservices...
+
+[0;34mBuilding shared package...[0m
+
+up to date, audited 134 packages in 792ms
+
+16 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> @freight-direct/shared@1.0.0 build
+> tsc
+
+[0;34mBuilding Auth Service...[0m
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.64kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 476B done
+#3 DONE 0.0s
+
+#4 [builder  1/10] FROM docker.io/library/node:20-alpine@sha256:16858294071a56ffd4cce9f17b57136cc39e41507b40e245b4f8e906f7a19463
+#4 resolve docker.io/library/node:20-alpine@sha256:16858294071a56ffd4cce9f17b57136cc39e41507b40e245b4f8e906f7a19463 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 581.15kB 0.2s done
+#5 DONE 0.3s
+
+#6 [shared-builder 5/6] COPY services/shared ./
+#6 CACHED
+
+#7 [builder  7/10] COPY services/auth-service ./
+#7 CACHED
+
+#8 [builder 10/10] RUN npm run build
+#8 CACHED
+
+#9 [shared-builder 4/6] RUN npm ci
+#9 CACHED
+
+#10 [production 8/9] COPY prisma ./prisma
+#10 CACHED
+
+#11 [builder  2/10] WORKDIR /app
+#11 CACHED
+
+#12 [production 6/9] COPY --from=builder /app/dist ./dist
+#12 CACHED
+
+#13 [production 7/9] COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
+#13 CACHED
+
+#14 [builder  8/10] COPY prisma /app/prisma
+#14 CACHED
+
+#15 [shared-builder 2/6] WORKDIR /app/shared
+#15 CACHED
+
+#16 [builder  9/10] RUN npx prisma generate
+#16 CACHED
+
+#17 [production 5/9] COPY --from=shared-builder /app/shared /app/node_modules/@freight-direct/shared
+#17 CACHED
+
+#18 [shared-builder 3/6] COPY services/shared/package*.json ./
+#18 CACHED
+
+#19 [production 4/9] RUN npm ci --only=production
+#19 CACHED
+
+#20 [builder  3/10] COPY services/auth-service/package*.json ./
+#20 CACHED
+
+#21 [shared-builder 6/6] RUN npm run build
+#21 CACHED
+
+#22 [builder  4/10] RUN npm ci
+#22 CACHED
+
+#23 [builder  5/10] RUN mkdir -p node_modules/@freight-direct
+#23 CACHED
+
+#24 [builder  6/10] COPY --from=shared-builder /app/shared node_modules/@freight-direct/shared
+#24 CACHED
+
+#25 [production 9/9] RUN addgroup -g 1001 -S nodejs &&     adduser -S nodejs -u 1001 &&     mkdir -p logs &&     chown -R nodejs:nodejs /app
+#25 CACHED
+
+#26 exporting to image
+#26 exporting layers done
+#26 exporting manifest sha256:3c6e15983708448ec7e96da6cc01d5196c314eff70aaf004184752b054d2e2c6 done
+#26 exporting config sha256:309753caf9b8660db133855f37e68b8c3f785e5af86c75b8c5c7f34072f23d14 done
+#26 exporting attestation manifest sha256:c439fb696aa3c041e8deca9f1da7a7d6851b7f646c7b74e1bbda142169dfed36 done
+#26 exporting manifest list sha256:ab40deb76234ef950cff5d03d3c27335e6d38f4d80961a1f90ca8e5979f26f03 done
+#26 naming to docker.io/freight-direct/auth-service:latest done
+#26 DONE 0.1s
+[0;32m✓ Auth Service built[0m
+[0;34mBuilding Loads Service...[0m
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.65kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 476B done
+#3 DONE 0.0s
+
+#4 [builder  1/10] FROM docker.io/library/node:20-alpine@sha256:16858294071a56ffd4cce9f17b57136cc39e41507b40e245b4f8e906f7a19463
+#4 resolve docker.io/library/node:20-alpine@sha256:16858294071a56ffd4cce9f17b57136cc39e41507b40e245b4f8e906f7a19463 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 98.52MB 1.5s done
+#5 DONE 1.5s
+
+#6 [builder  2/10] WORKDIR /app
+#6 CACHED
+
+#7 [shared-builder 2/6] WORKDIR /app/shared
+#7 CACHED
+
+#8 [shared-builder 3/6] COPY services/shared/package*.json ./
+#8 CACHED
+
+#9 [shared-builder 4/6] RUN npm ci
+#9 CACHED
+
+#10 [shared-builder 5/6] COPY services/shared ./
+#10 CACHED
+
+#11 [shared-builder 6/6] RUN npm run build
+#11 CACHED
+
+#12 [builder  3/10] COPY services/loads-service/package*.json ./
+#12 DONE 0.1s
+
+#13 [production 4/9] RUN npm ci --only=production
+#13 0.838 npm warn config only Use `--omit=dev` to omit dev dependencies from the install.
+#13 8.035 
+#13 8.035 added 117 packages, and audited 119 packages in 7s
+#13 8.035 
+#13 8.035 17 packages are looking for funding
+#13 8.036   run `npm fund` for details
+#13 8.037 
+#13 8.037 found 0 vulnerabilities
+#13 8.039 npm notice
+#13 8.039 npm notice New major version of npm available! 10.8.2 -> 11.6.4
+#13 8.039 npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.4
+#13 8.039 npm notice To update run: npm install -g npm@11.6.4
+#13 8.039 npm notice
+#13 DONE 8.2s
+
+#14 [builder  4/10] RUN npm ci
+#14 ...
+
+#15 [production 5/9] COPY --from=shared-builder /app/shared /app/node_modules/@freight-direct/shared
+#15 DONE 0.4s
+
+#14 [builder  4/10] RUN npm ci
+#14 8.631 
+#14 8.631 added 180 packages, and audited 182 packages in 8s
+#14 8.631 
+#14 8.631 21 packages are looking for funding
+#14 8.631   run `npm fund` for details
+#14 8.633 
+#14 8.633 found 0 vulnerabilities
+#14 8.635 npm notice
+#14 8.635 npm notice New major version of npm available! 10.8.2 -> 11.6.4
+#14 8.635 npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.4
+#14 8.635 npm notice To update run: npm install -g npm@11.6.4
+#14 8.635 npm notice
+#14 DONE 8.7s
+
+#16 [builder  5/10] RUN mkdir -p node_modules/@freight-direct
+#16 DONE 0.2s
+
+#17 [builder  6/10] COPY --from=shared-builder /app/shared node_modules/@freight-direct/shared
+#17 DONE 0.2s
+
+#18 [builder  7/10] COPY services/loads-service ./
+#18 DONE 0.5s
+
+#19 [builder  8/10] COPY prisma /app/prisma
+#19 DONE 0.0s
+
+#20 [builder  9/10] RUN npx prisma generate
+#20 1.912 prisma:warn Prisma failed to detect the libssl/openssl version to use, and may not work as expected. Defaulting to "openssl-1.1.x".
+#20 1.912 Please manually install OpenSSL and try installing Prisma again.
+#20 2.287 Prisma schema loaded from prisma/schema.prisma
+#20 2.450 prisma:warn Prisma failed to detect the libssl/openssl version to use, and may not work as expected. Defaulting to "openssl-1.1.x".
+#20 2.450 Please manually install OpenSSL and try installing Prisma again.
+#20 3.988 
+#20 3.988 ✔ Generated Prisma Client (v5.7.0) to ./node_modules/@prisma/client in 365ms
+#20 3.988 
+#20 3.988 Start using Prisma Client in Node.js (See: https://pris.ly/d/client)
+#20 3.988 ```
+#20 3.988 import { PrismaClient } from '@prisma/client'
+#20 3.988 const prisma = new PrismaClient()
+#20 3.988 ```
+#20 3.988 or start using Prisma Client at the edge (See: https://pris.ly/d/accelerate)
+#20 3.988 ```
+#20 3.988 import { PrismaClient } from '@prisma/client/edge'
+#20 3.988 const prisma = new PrismaClient()
+#20 3.988 ```
+#20 3.988 
+#20 3.988 See other ways of importing Prisma Client: http://pris.ly/d/importing-client
+#20 3.988 
+#20 3.988 ┌─────────────────────────────────────────────────────────────┐
+#20 3.988 │  Deploying your app to serverless or edge functions?        │
+#20 3.988 │  Try Prisma Accelerate for connection pooling and caching.  │
+#20 3.988 │  https://pris.ly/cli/accelerate                             │
+#20 3.988 └─────────────────────────────────────────────────────────────┘
+#20 3.988 
+#20 DONE 4.1s
+
+#21 [builder 10/10] RUN npm run build
+#21 0.684 
+#21 0.684 > @freight-direct/loads-service@1.0.0 build
+#21 0.684 > tsc
+#21 0.684 
+#21 DONE 4.1s
+
+#22 [production 6/9] COPY --from=builder /app/dist ./dist
+#22 DONE 0.0s
+
+#23 [production 7/9] COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
+#23 DONE 0.0s
+
+#24 [production 8/9] COPY prisma ./prisma
+#24 DONE 0.0s
+
+#25 [production 9/9] RUN addgroup -g 1001 -S nodejs &&     adduser -S nodejs -u 1001 &&     mkdir -p logs &&     chown -R nodejs:nodejs /app
+#25 DONE 1.9s
+
+#26 exporting to image
+#26 exporting layers
+#26 exporting layers 4.0s done
+#26 exporting manifest sha256:2ffaae6df8f3efcb0d7cc2ac521a62edd6f72b22090089d5b792abfa2d326073 done
+#26 exporting config sha256:f4a013d2a1487a817a768f6be669c054ee860cb65db229ce7306e0d6d21e8feb done
+#26 exporting attestation manifest sha256:ccaa506df8924e4233190400ce11ebd00f25623ecf656271e5b82fd3639627eb done
+#26 exporting manifest list sha256:16c85f9b49807a8a04f1d9017833bfba9373ace031430cef9475f4fe8696422e done
+#26 naming to docker.io/freight-direct/loads-service:latest done
+#26 DONE 4.0s
+[0;32m✓ Loads Service built[0m
+[0;34mBuilding Offers Service...[0m
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.65kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 DONE 0.4s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 476B done
+#3 DONE 0.0s
+
+#4 [builder  1/10] FROM docker.io/library/node:20-alpine@sha256:16858294071a56ffd4cce9f17b57136cc39e41507b40e245b4f8e906f7a19463
+#4 resolve docker.io/library/node:20-alpine@sha256:16858294071a56ffd4cce9f17b57136cc39e41507b40e245b4f8e906f7a19463 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 98.52MB 1.3s done
+#5 DONE 1.3s
+
+#6 [shared-builder 2/6] WORKDIR /app/shared
+#6 CACHED
+
+#7 [shared-builder 5/6] COPY services/shared ./
+#7 CACHED
+
+#8 [shared-builder 3/6] COPY services/shared/package*.json ./
+#8 CACHED
+
+#9 [shared-builder 4/6] RUN npm ci
+#9 CACHED
+
+#10 [shared-builder 6/6] RUN npm run build
+#10 CACHED
+
+#11 [builder  2/10] WORKDIR /app
+#11 CACHED
+
+#12 [builder  3/10] COPY services/offers-service/package*.json ./
+#12 DONE 0.1s
+
+#13 [production 4/9] RUN npm ci --only=production
+#13 0.690 npm warn config only Use `--omit=dev` to omit dev dependencies from the install.
+#13 6.780 
+#13 6.780 added 117 packages, and audited 119 packages in 6s
+#13 6.780 
+#13 6.780 17 packages are looking for funding
+#13 6.780   run `npm fund` for details
+#13 6.788 
+#13 6.788 found 0 vulnerabilities
+#13 6.801 npm notice
+#13 6.801 npm notice New major version of npm available! 10.8.2 -> 11.6.4
+#13 6.801 npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.4
+#13 6.801 npm notice To update run: npm install -g npm@11.6.4
+#13 6.801 npm notice
+#13 DONE 7.0s
+
+#14 [builder  4/10] RUN npm ci
+#14 ...
+
+#15 [production 5/9] COPY --from=shared-builder /app/shared /app/node_modules/@freight-direct/shared
+#15 DONE 0.3s
+
+#14 [builder  4/10] RUN npm ci
+#14 7.545 
+#14 7.545 added 180 packages, and audited 182 packages in 7s
+#14 7.546 
+#14 7.546 21 packages are looking for funding
+#14 7.546   run `npm fund` for details
+#14 7.547 
+#14 7.547 found 0 vulnerabilities
+#14 7.549 npm notice
+#14 7.549 npm notice New major version of npm available! 10.8.2 -> 11.6.4
+#14 7.549 npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.4
+#14 7.549 npm notice To update run: npm install -g npm@11.6.4
+#14 7.549 npm notice
+#14 DONE 7.6s
+
+#16 [builder  5/10] RUN mkdir -p node_modules/@freight-direct
+#16 DONE 0.1s
+
+#17 [builder  6/10] COPY --from=shared-builder /app/shared node_modules/@freight-direct/shared
+#17 DONE 0.3s
+
+#18 [builder  7/10] COPY services/offers-service ./
+#18 DONE 0.5s
+
+#19 [builder  8/10] COPY prisma /app/prisma
+#19 DONE 0.0s
+
+#20 [builder  9/10] RUN npx prisma generate
+#20 2.198 prisma:warn Prisma failed to detect the libssl/openssl version to use, and may not work as expected. Defaulting to "openssl-1.1.x".
+#20 2.198 Please manually install OpenSSL and try installing Prisma again.
+#20 2.618 Prisma schema loaded from prisma/schema.prisma
+#20 2.833 prisma:warn Prisma failed to detect the libssl/openssl version to use, and may not work as expected. Defaulting to "openssl-1.1.x".
+#20 2.833 Please manually install OpenSSL and try installing Prisma again.
+#20 5.309 
+#20 5.309 ✔ Generated Prisma Client (v5.7.0) to ./node_modules/@prisma/client in 847ms
+#20 5.309 
+#20 5.309 Start using Prisma Client in Node.js (See: https://pris.ly/d/client)
+#20 5.309 ```
+#20 5.309 import { PrismaClient } from '@prisma/client'
+#20 5.309 const prisma = new PrismaClient()
+#20 5.309 ```
+#20 5.309 or start using Prisma Client at the edge (See: https://pris.ly/d/accelerate)
+#20 5.309 ```
+#20 5.309 import { PrismaClient } from '@prisma/client/edge'
+#20 5.309 const prisma = new PrismaClient()
+#20 5.309 ```
+#20 5.309 
+#20 5.309 See other ways of importing Prisma Client: http://pris.ly/d/importing-client
+#20 5.309 
+#20 5.309 ┌─────────────────────────────────────────────────────────────┐
+#20 5.309 │  Deploying your app to serverless or edge functions?        │
+#20 5.309 │  Try Prisma Accelerate for connection pooling and caching.  │
+#20 5.309 │  https://pris.ly/cli/accelerate                             │
+#20 5.309 └─────────────────────────────────────────────────────────────┘
+#20 5.309 
+#20 DONE 5.4s
+
+#21 [builder 10/10] RUN npm run build
+#21 0.743 
+#21 0.743 > @freight-direct/offers-service@1.0.0 build
+#21 0.743 > tsc
+#21 0.743 
+#21 4.282 src/offers.service.ts(188,39): error TS7006: Parameter 'tx' implicitly has an 'any' type.
+#21 ERROR: process "/bin/sh -c npm run build" did not complete successfully: exit code: 2
+------
+ > [builder 10/10] RUN npm run build:
+0.743 
+0.743 > @freight-direct/offers-service@1.0.0 build
+0.743 > tsc
+0.743 
+4.282 src/offers.service.ts(188,39): error TS7006: Parameter 'tx' implicitly has an 'any' type.
+------
+Dockerfile:33
+--------------------
+  31 |     
+  32 |     # Build application
+  33 | >>> RUN npm run build
+  34 |     
+  35 |     # Stage 3: Production image
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c npm run build" did not complete successfully: exit code: 2

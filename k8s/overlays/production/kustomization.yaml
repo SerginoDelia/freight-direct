@@ -1,0 +1,42 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: freight-direct
+
+# Base manifests
+resources:
+  - ../../base
+
+# Production-specific patches
+patches:
+  - path: resource-limits-patch.yaml
+
+# Production images should use specific version tags, not 'latest'
+# Update these tags when deploying new versions
+images:
+  - name: freight-direct/auth-service
+    newTag: v1.0.0  # Replace with actual version
+  - name: freight-direct/loads-service
+    newTag: v1.0.0  # Replace with actual version
+  - name: freight-direct/offers-service
+    newTag: v1.0.0  # Replace with actual version
+  - name: freight-direct/api-gateway
+    newTag: v1.0.0  # Replace with actual version
+  - name: freight-direct/frontend
+    newTag: v1.0.0  # Replace with actual version
+
+# Name prefix for production resources (optional)
+# namePrefix: prod-
+
+# Labels for all production resources
+labels:
+  - pairs:
+      environment: production
+      managed-by: kustomize
+
+# Common annotations
+buildMetadata: [managedByLabel]
+commonAnnotations:
+  deployed-by: kubernetes
+  monitoring: enabled
+

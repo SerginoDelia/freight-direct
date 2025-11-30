@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: freight-config
+  namespace: freight-direct
+data:
+  NODE_ENV: "development"
+  FRONTEND_URL: "http://localhost:3000"
+  # Development uses more verbose logging
+  LOG_LEVEL: "debug"
+

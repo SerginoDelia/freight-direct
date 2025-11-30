@@ -1,0 +1,98 @@
+---
+# Loads Service Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loads-service
+  namespace: freight-direct
+  labels:
+    app: loads-service
+    tier: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: loads-service
+  template:
+    metadata:
+      labels:
+        app: loads-service
+        tier: backend
+    spec:
+      containers:
+      - name: loads-service
+        image: freight-direct/loads-service:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 3002
+          name: http
+        env:
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: freight-config
+              key: NODE_ENV
+        - name: LOADS_SERVICE_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: freight-config
+              key: LOADS_SERVICE_PORT
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: freight-secrets
+              key: DATABASE_URL
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: freight-secrets
+              key: JWT_SECRET
+        - name: FRONTEND_URL
+          valueFrom:
+            configMapKeyRef:
+              name: freight-config
+              key: FRONTEND_URL
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3002
+          initialDelaySeconds: 40
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3002
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+
+---
+# Loads Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: loads-service
+  namespace: freight-direct
+  labels:
+    app: loads-service
+    tier: backend
+spec:
+  type: ClusterIP
+  ports:
+  - port: 3002
+    targetPort: 3002
+    protocol: TCP
+    name: http
+  selector:
+    app: loads-service
+

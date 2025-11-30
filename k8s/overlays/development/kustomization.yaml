@@ -1,0 +1,38 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: freight-direct
+
+# Base manifests
+resources:
+  - ../../base
+
+# Development-specific patches
+patches:
+  - path: configmap-patch.yaml
+    target:
+      kind: ConfigMap
+      name: freight-config
+  - path: replica-patch.yaml
+
+# Development-specific images (can use different tags)
+images:
+  - name: freight-direct/auth-service
+    newTag: dev
+  - name: freight-direct/loads-service
+    newTag: dev
+  - name: freight-direct/offers-service
+    newTag: dev
+  - name: freight-direct/api-gateway
+    newTag: dev
+  - name: freight-direct/frontend
+    newTag: dev
+
+# Name prefix for development resources
+namePrefix: dev-
+
+# Labels for all development resources
+labels:
+  - pairs:
+      environment: development
+

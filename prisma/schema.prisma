@@ -1,0 +1,389 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum UserRole {
+  SHIPPER
+  CARRIER
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  BANNED
+}
+
+enum LoadStatus {
+  DRAFT
+  OPEN
+  OFFERS_RECEIVED
+  AWARDED
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+enum EquipmentType {
+  DRY_VAN
+  REEFER
+  FLATBED
+  STEP_DECK
+  POWER_ONLY
+  BOX_TRUCK
+  HOTSHOT
+  OTHER
+}
+
+enum OfferStatus {
+  PENDING
+  COUNTERED
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  ESCROWED
+  RELEASED
+  REFUNDED
+  FAILED
+}
+
+enum ShipmentStatus {
+  NOT_STARTED
+  ARRIVED_AT_PICKUP
+  PICKED_UP
+  IN_TRANSIT
+  ARRIVED_AT_DELIVERY
+  DELIVERED
+  DELAYED
+  CANCELLED
+}
+
+// Models
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  phone        String?
+  role         UserRole
+  status       UserStatus @default(PENDING_VERIFICATION)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  shipperProfile  ShipperProfile?
+  carrierProfile  CarrierProfile?
+  tokens          Token[]
+  notifications   Notification[]
+  
+  @@index([email])
+  @@index([role])
+  @@index([status])
+}
+
+model ShipperProfile {
+  id          String  @id @default(uuid())
+  userId      String  @unique
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  companyName      String?
+  mcNumber         String?
+  dotNumber        String?
+  addressLine1     String?
+  addressLine2     String?
+  city             String?
+  state            String?
+  zipCode          String?
+  
+  totalLoadsPosted    Int      @default(0)
+  averageRating       Float?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  loads   Load[]
+  ratings Rating[]  @relation("ShipperRatings")
+  
+  @@index([userId])
+}
+
+model CarrierProfile {
+  id          String  @id @default(uuid())
+  userId      String  @unique
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  companyName         String?
+  mcNumber            String    // Required for carriers
+  dotNumber           String?
+  addressLine1        String?
+  addressLine2        String?
+  city                String?
+  state               String?
+  zipCode             String?
+  
+  equipmentTypes      String[]  // Array of equipment types
+  insuranceExpiresAt  DateTime?
+  
+  totalLoadsCompleted Int      @default(0)
+  averageRating       Float?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  offers  Offer[]
+  ratings Rating[]  @relation("CarrierRatings")
+  
+  @@index([userId])
+  @@index([mcNumber])
+}
+
+model Load {
+  id              String      @id @default(uuid())
+  shipperId       String
+  shipper         ShipperProfile @relation(fields: [shipperId], references: [id])
+  
+  referenceNumber String      @unique @default(uuid())
+  
+  // Pickup information
+  pickupAddressLine1  String
+  pickupAddressLine2  String?
+  pickupCity          String
+  pickupState         String
+  pickupZip           String
+  pickupDate          DateTime
+  pickupTimeStart     String?
+  pickupTimeEnd       String?
+  
+  // Delivery information
+  deliveryAddressLine1  String
+  deliveryAddressLine2  String?
+  deliveryCity          String
+  deliveryState         String
+  deliveryZip           String
+  deliveryDate          DateTime
+  deliveryTimeStart     String?
+  deliveryTimeEnd       String?
+  
+  // Load details
+  equipmentType       EquipmentType
+  weight              Int
+  commodity           String?
+  specialInstructions String?       @db.Text
+  
+  // Pricing
+  budgetMin  Int?
+  budgetMax  Int?
+  
+  status LoadStatus @default(OPEN)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  offers    Offer[]
+  contract  Contract?
+  shipment  Shipment?
+  documents Document[]
+  
+  @@index([shipperId])
+  @@index([status])
+  @@index([pickupState])
+  @@index([deliveryState])
+  @@index([equipmentType])
+  @@index([pickupDate])
+}
+
+model Offer {
+  id          String      @id @default(uuid())
+  loadId      String
+  load        Load        @relation(fields: [loadId], references: [id], onDelete: Cascade)
+  carrierId   String
+  carrier     CarrierProfile @relation(fields: [carrierId], references: [id])
+  
+  rateOffered Int
+  currentRate Int
+  message     String?     @db.Text
+  
+  negotiationHistory Json[] // Array of {actor, rate, message, timestamp}
+  
+  status      OfferStatus @default(PENDING)
+  expiresAt   DateTime?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  contract  Contract?
+  
+  @@index([loadId])
+  @@index([carrierId])
+  @@index([status])
+  @@unique([loadId, carrierId])
+}
+
+model Contract {
+  id        String   @id @default(uuid())
+  loadId    String   @unique
+  load      Load     @relation(fields: [loadId], references: [id])
+  offerId   String   @unique
+  offer     Offer    @relation(fields: [offerId], references: [id])
+  
+  agreedRate          Int
+  shipperSigned       Boolean   @default(false)
+  shipperSignedAt     DateTime?
+  carrierSigned       Boolean   @default(false)
+  carrierSignedAt     DateTime?
+  
+  documentUrl         String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  payment   Payment?
+  
+  @@index([loadId])
+  @@index([offerId])
+}
+
+model Payment {
+  id          String        @id @default(uuid())
+  contractId  String        @unique
+  contract    Contract      @relation(fields: [contractId], references: [id])
+  
+  amount              Int
+  platformFee         Int
+  carrierPayout       Int
+  
+  stripePaymentIntentId   String?
+  stripeTransferId        String?
+  
+  status              PaymentStatus @default(PENDING)
+  
+  authorizedAt    DateTime?
+  escrowedAt      DateTime?
+  releasedAt      DateTime?
+  refundedAt      DateTime?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([contractId])
+  @@index([status])
+}
+
+model Shipment {
+  id        String          @id @default(uuid())
+  loadId    String          @unique
+  load      Load            @relation(fields: [loadId], references: [id])
+  
+  status              ShipmentStatus @default(NOT_STARTED)
+  
+  // GPS tracking
+  currentLat          Float?
+  currentLng          Float?
+  lastLocationUpdate  DateTime?
+  
+  // Timestamps
+  arrivedAtPickupAt   DateTime?
+  pickedUpAt          DateTime?
+  arrivedAtDeliveryAt DateTime?
+  deliveredAt         DateTime?
+  
+  // Proof of Delivery
+  podDocumentUrl      String?
+  podSignature        String?
+  podNotes            String?       @db.Text
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([loadId])
+  @@index([status])
+}
+
+model Document {
+  id        String   @id @default(uuid())
+  loadId    String
+  load      Load     @relation(fields: [loadId], references: [id], onDelete: Cascade)
+  
+  type        String  // BOL, POD, COI, etc.
+  name        String
+  url         String
+  uploadedBy  String  // userId
+  
+  createdAt DateTime @default(now())
+  
+  @@index([loadId])
+  @@index([type])
+}
+
+model Rating {
+  id        String   @id @default(uuid())
+  
+  // Polymorphic relation - can rate shipper or carrier
+  shipperId String?
+  shipper   ShipperProfile? @relation("ShipperRatings", fields: [shipperId], references: [id])
+  carrierId String?
+  carrier   CarrierProfile? @relation("CarrierRatings", fields: [carrierId], references: [id])
+  
+  rating    Int      // 1-5
+  review    String?  @db.Text
+  ratedBy   String   // userId
+  
+  createdAt DateTime @default(now())
+  
+  @@index([shipperId])
+  @@index([carrierId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type      String   // OFFER_RECEIVED, OFFER_ACCEPTED, etc.
+  title     String
+  message   String   @db.Text
+  read      Boolean  @default(false)
+  
+  metadata  Json?    // Additional data
+  
+  createdAt DateTime @default(now())
+  
+  @@index([userId])
+  @@index([read])
+  @@index([createdAt])
+}
+
+model Token {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  refreshToken  String   @unique
+  expiresAt     DateTime
+  
+  createdAt DateTime @default(now())
+  
+  @@index([userId])
+  @@index([refreshToken])
+}
+

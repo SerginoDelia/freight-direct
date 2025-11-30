@@ -1,0 +1,65 @@
+---
+# Database Migration Job
+# This Job runs Prisma migrations before the services start
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migration
+  namespace: freight-direct
+  labels:
+    app: db-migration
+    tier: database
+spec:
+  ttlSecondsAfterFinished: 100
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: db-migration
+        tier: database
+    spec:
+      restartPolicy: OnFailure
+      initContainers:
+      # Wait for PostgreSQL to be ready
+      - name: wait-for-postgres
+        image: postgres:16-alpine
+        command:
+        - sh
+        - -c
+        - |
+          until pg_isready -h postgres -U $POSTGRES_USER; do
+            echo "Waiting for PostgreSQL to be ready..."
+            sleep 2
+          done
+          echo "PostgreSQL is ready!"
+        env:
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: freight-secrets
+              key: POSTGRES_USER
+      containers:
+      - name: migrate
+        image: freight-direct/auth-service:latest
+        imagePullPolicy: IfNotPresent
+        command:
+        - sh
+        - -c
+        - |
+          echo "Running Prisma migrations..."
+          npx prisma migrate deploy
+          echo "Migrations completed successfully!"
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: freight-secrets
+              key: DATABASE_URL
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+
